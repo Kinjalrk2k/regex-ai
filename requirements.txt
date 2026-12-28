@@ -35,6 +35,7 @@ jupyter_core==5.7.2
 langchain==0.3.25
 langchain-core==0.3.60
 langchain-groq==0.3.2
+langchain-openai>=0.3,<0.4
 langchain-text-splitters==0.3.8
 langsmith==0.3.42
 MarkupSafe==3.0.2
