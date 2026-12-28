@@ -9,7 +9,35 @@ from langchain_core.prompts import ChatPromptTemplate
 # ----------------- 
 
 load_dotenv()
-model = init_chat_model("llama3-8b-8192", model_provider="groq")
+
+# -----------------
+# Provider Selection
+# -----------------
+
+DEMONROUTE_BASE_URL = "https://api.demonroute.com/v1"
+DEMONROUTE_DEFAULT_MODEL = "shoukewei/Qwen3.8-27B-OBLITERATED22-AGENT"
+
+def get_model():
+    """Build the chat model for the provider selected in the sidebar.
+
+    Groq stays the default. DemonRoute is an OpenAI-compatible provider:
+    users bring their own DemonRoute key (sidebar field or the
+    DEMONROUTE_API_KEY environment variable).
+    """
+    provider = st.session_state.get("provider", "Groq")
+    if provider == "DemonRoute":
+        api_key = st.session_state.get("demonroute_api_key") or os.getenv("DEMONROUTE_API_KEY")
+        if not api_key:
+            st.error("Enter your DemonRoute API key in the sidebar (or set DEMONROUTE_API_KEY).")
+            st.stop()
+        model_name = st.session_state.get("demonroute_model") or DEMONROUTE_DEFAULT_MODEL
+        return init_chat_model(
+            model_name,
+            model_provider="openai",
+            base_url=DEMONROUTE_BASE_URL,
+            api_key=api_key,
+        )
+    return init_chat_model("llama3-8b-8192", model_provider="groq")
 
 # ---------------
 # LLM based tasks
@@ -36,7 +64,7 @@ def build_regex_from_nl(nl_text):
             [("system", system_template), ("user", "{query}")]
         )
         prompt = prompt_template.invoke({"query": nl_text})
-        response = model.invoke(prompt)
+        response = get_model().invoke(prompt)
         text = response.content
 
         if text.startswith("`") and text.endswith("`"):
@@ -69,7 +97,7 @@ def explain_regex(regex):
             [("system", system_template), ("user", "{query}")]
         )
         prompt = prompt_template.invoke({"query": regex})
-        response = model.invoke(prompt)
+        response = get_model().invoke(prompt)
         return response.content
     
 # ---------------------
@@ -77,6 +105,15 @@ def explain_regex(regex):
 # ---------------------
 
 st.set_page_config(page_title="Regex AI")
+
+with st.sidebar:
+    st.header("Provider")
+    st.selectbox("LLM provider", ["Groq", "DemonRoute"], key="provider")
+    if st.session_state.get("provider") == "DemonRoute":
+        st.text_input("DemonRoute API key", type="password", key="demonroute_api_key",
+                      help="Your own key from demonroute.com. Leave blank to use DEMONROUTE_API_KEY.")
+        st.text_input("DemonRoute model", value=DEMONROUTE_DEFAULT_MODEL, key="demonroute_model")
+
 st.title("Regex Builder and Explainer")
 tab1, tab2 = st.tabs(["Build Regex from Natural Language", "Explain Regex"])
 
