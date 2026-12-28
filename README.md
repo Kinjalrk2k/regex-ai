@@ -29,3 +29,14 @@ _Explaining a Regex_
 - `app.py`: Main application script
 - `.env`: Environment configuration for API keys (excluded from version control)
 - `requirements.txt`: Python dependencies
+
+## 🔌 Providers
+
+Pick the provider in the sidebar:
+
+- **Groq** (default): set `GROQ_API_KEY` in `.env`, same as before.
+- **DemonRoute**: an OpenAI-compatible API. Paste your own key from
+  [demonroute.com](https://demonroute.com) into the sidebar, or set
+  `DEMONROUTE_API_KEY` in `.env`. The model field defaults to
+  `shoukewei/Qwen3.8-27B-OBLITERATED22-AGENT`; any model ID from
+  [demonroute.com/models](https://demonroute.com/models) works.
